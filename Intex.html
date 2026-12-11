@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="ky">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Окууну үйрөнөм</title>
+<style>
+body {
+  font-family: Arial;
+  text-align: center;
+  background: linear-gradient(135deg,#b5e8ff,#e8d5ff);
+  padding: 15px;
+}
+.card {
+  background: white;
+  border-radius: 25px;
+  padding: 25px 15px;
+  max-width: 420px;
+  margin: 20px auto;
+  box-shadow: 0 5px 20px #888;
+}
+h1 {color:#673ab7;}
+button {
+  background:#8054dc;
+  color:white;
+  border:0;
+  padding:15px;
+  margin:8px;
+  border-radius:15px;
+  font-size:19px;
+  cursor:pointer;
+}
+button:hover {background:#5428a8;}
+#word {font-size:38px;color:#ff5722;font-weight:bold;}
+#result {font-size:22px;font-weight:bold;}
+</style>
+</head>
+<body>
+<div class="card">
+<h1>📚 ОКУУНУ ҮЙРӨНӨМ</h1>
+<h3>🌟 Кызыктуу билим оюну</h3>
+
+<p>Классыңды танда:</p>
+<button onclick="grade=1;start()">1-класс</button>
+<button onclick="grade=2;start()">2-класс</button>
+<button onclick="grade=3;start()">3-класс</button>
+<button onclick="grade=4;start()">4-класс</button>
+
+<hr>
+<h3 id="level">Оюнду башта!</h3>
+<div id="word">🌈</div>
+<p id="question">Классыңды танда!</p>
+<div id="answers"></div>
+<p id="result"></p>
+<h3>⭐ Упай: <span id="score">0</span></h3>
+<button onclick="next()">Кийинки суроо ➡️</button>
+</div>
+
+<script>
+let grade=1, score=0, index=0;
+
+let data = {
+1:[
+["Апа","Апа","Ата","Ала","Апа"],
+["Алма","Алма","Алча","Аары","Алма"],
+["Китеп","Китеп","Мектеп","Калем","Китеп"]
+],
+2:[
+["Мектеп","Мектеп","Дептер","Калем","Мектеп"],
+["Балдар","Балдар","Гүлдөр","Тоолор","Балдар"],
+["Китеп окуйм","Мен китеп окуйм","Мен суу ичем","Мен ойнойм","Мен китеп окуйм"]
+],
+3:[
+["Билим","Билим","Достук","Эмгек","Билим"],
+["Эмгекчил бала","Эмгекчил бала","Жалкоо бала","Кичинекей куш","Эмгекчил бала"],
+["Китеп — билим булагы","Китеп — билим булагы","Суу — жашоо булагы","Күн жылуу","Китеп — билим булагы"]
+],
+4:[
+["Мекен","Мекен","Табият","Мектеп","Мекен"],
+["Ынтымак","Ынтымак","Достук","Билим","Ынтымак"],
+["Билим алуу маанилүү","Билим алуу маанилүү","Оюн ойноо кызыктуу","Күн чыкты","Билим алуу маанилүү"]
+]
+};
+
+function start(){
+ score=0;
+ index=0;
+ document.getElementById("score").innerText=score;
+ next();
+}
+
+function next(){
+ let list=data[grade];
+ let item=list[index%list.length];
+ document.getElementById("level").innerText=grade+"-класс | "+(index+1)+"-суроо";
+ document.getElementById("word").innerText=item[0];
+ document.getElementById("question").innerText="Туура жоопту танда:";
+ document.getElementById("result").innerText="";
+ let answers=[item[1],item[2],item[3]].sort(()=>Math.random()-0.5);
+ let box=document.getElementById("answers");
+ box.innerHTML="";
+ answers.forEach(a=>{
+ let b=document.createElement("button");
+ b.innerText=a;
+ b.onclick=()=>{
+ if(a===item[4]){
+ score+=10;
+ document.getElementById("result").innerText="🎉 Азаматсың! Туура!";
+ }else{
+ document.getElementById("result").innerText="😊 Кайра аракет кыл!";
+ }
+ document.getElementById("score").innerText=score;
+ };
+ box.appendChild(b);
+ });
+ index++;
+}
+</script>
+</body>
+</html>
