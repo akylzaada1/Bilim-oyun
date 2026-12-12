@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="ky">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Шар окуу — окуу ылдамдыгы</title>
+<style>
+:root{--blue:#2563eb;--ink:#172554;--bg:#eff6ff;--card:#fff;--green:#15803d}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;background:linear-gradient(135deg,#dbeafe,#fef3c7);color:var(--ink);min-height:100vh}
+main{max-width:850px;margin:auto;padding:22px 14px 40px}
+header{text-align:center;margin:8px 0 20px}
+h1{font-size:clamp(27px,6vw,42px);margin:0 0 6px}
+.sub{color:#475569;font-size:16px}
+.card{background:var(--card);border-radius:22px;padding:20px;margin:14px 0;box-shadow:0 8px 25px #1e3a8a18}
+.controls{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+label{font-weight:700}
+select,button,input{font:inherit;border-radius:12px;padding:12px;border:1px solid #cbd5e1}
+select{background:white;flex:1;min-width:150px}
+button{border:0;background:var(--blue);color:white;font-weight:800;cursor:pointer}
+button:disabled{opacity:.45;cursor:not-allowed}
+button.secondary{background:#e2e8f0;color:#1e293b}
+button.green{background:var(--green)}
+#timer{font-size:46px;font-weight:900;text-align:center;font-variant-numeric:tabular-nums;margin:10px}
+.progress{height:12px;background:#e2e8f0;border-radius:20px;overflow:hidden}
+#bar{height:100%;width:100%;background:#22c55e;transition:width .2s linear}
+#passage{font-size:22px;line-height:1.9;color:#1e293b;user-select:none}
+.word{padding:2px 1px;border-radius:5px;cursor:pointer}
+.word:hover{background:#dbeafe}
+.word.selected{background:#fde68a;outline:2px solid #f59e0b}
+.hint{color:#64748b;font-size:14px}
+.result{text-align:center;display:none}
+.score{font-size:52px;font-weight:900;color:var(--green)}
+.pill{display:inline-block;background:#dcfce7;color:#166534;padding:6px 12px;border-radius:99px;font-weight:700}
+footer{text-align:center;color:#64748b;font-size:13px;margin-top:20px}
+@media(max-width:520px){.card{padding:16px}#passage{font-size:20px}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<h1>📚 Шар окуу</h1>
+<div class="sub">1–4-класстар үчүн окуу ылдамдыгын текшерүү</div>
+</header>
+
+<section class="card">
+<div class="controls">
+<label for="grade">Классты танда:</label>
+<select id="grade">
+<option value="1">1-класс</option><option value="2">2-класс</option>
+<option value="3">3-класс</option><option value="4">4-класс</option>
+</select>
+<button class="secondary" id="newText">Башка текст</button>
+</div>
+<p class="hint">Бала текстти үн чыгарып окуйт. 1 мүнөт бүткөндө акыркы окуган сөзүн басат.</p>
+</section>
+
+<section class="card">
+<div id="timer">01:00</div>
+<div class="progress"><div id="bar"></div></div>
+<div class="controls" style="justify-content:center;margin-top:16px">
+<button id="start">▶ Баштоо</button>
+<button id="reset" class="secondary">Кайра баштоо</button>
+</div>
+</section>
+
+<section class="card">
+<h2 id="textTitle">Окуу тексти</h2>
+<div id="passage" aria-label="Окуу тексти"></div>
+<p class="hint" id="instruction">Таймер башталганда окуй башта. Убакыт бүткөндө акыркы окуган сөздү бир жолу бас.</p>
+</section>
+
+<section class="card result" id="result">
+<div class="pill">Натыйжа</div>
+<div class="score"><span id="count">0</span> сөз</div>
+<div>1 мүнөттө окулган сөздөрдүн саны</div>
+<p id="feedback"></p>
+<button id="again">Дагы бир жолу окуу</button>
+</section>
+<footer>Окуу көнүгүүсү • Ар бир баланын окуу темпи ар башка — күн сайын машыгуу маанилүү.</footer>
+</main>
+<script>
+const texts = {
+1:[
+["Кичинекей коён","Кичинекей коён токойдо жашайт. Ал эртең менен эрте турат. Коён жашыл чөп жейт. Анан булактан суу ичет. Бир күнү ал досу кирпи менен жолугат. Экөө чогуу ойноп, үйүнө кайтышат."],
+["Менин үй-бүлөм","Менин үй-бүлөм чоң жана ынтымактуу. Үйдө апам, атам жана иним бар. Апам даамдуу тамак жасайт. Атам китеп окуйт. Мен иним менен сүрөт тартам. Биз бири-бирибизге жардам беребиз."]
+],
+2:[
+["Жаз келди","Жаз мезгили келди. Күн жылып, кар эрий баштады. Бактар бүчүр байлады. Канаттуулар жылуу жактан кайтып келишти. Балдар короого гүл отургузушту. Алар гүлдөрдү сугарып, айлана-чөйрөнү таза кармашат."],
+["Эмгекчил аары","Аары гүлдөн гүлгө конуп, шире чогултат. Ал тынымсыз эмгектенет. Аарылар уюкта жашашат. Алар таттуу бал даярдашат. Бал пайдалуу азык. Табияттагы ар бир жандыктын өз орду бар."]
+],
+3:[
+["Китептин пайдасы","Китеп адамга көп нерсени үйрөтөт. Китеп окуган бала жаңы сөздөрдү үйрөнүп, оюн так айтууга көнүгөт. Жомоктор кыялды өстүрөт, ал эми илимий китептер дүйнөнү таанытат. Ошондуктан күн сайын бир аз убакыт китеп окуу пайдалуу."],
+["Токойду коргойлу","Токой — жаныбарлардын жана канаттуулардын үйү. Дарактар абаны тазалап, бизге көлөкө берет. Токойго барганда таштанды таштабаш керек. Бутактарды сындырбай, гүлдөрдү жөн жерден үзбөй сактайлы. Табиятты коргоо ар бирибиздин милдетибиз."]
+],
+4:[
+["Сууну үнөмдөө","Суу — жашоонун негизги булагы. Адамдар, жаныбарлар жана өсүмдүктөр суусуз жашай албайт. Кээ бир жерлерде таза суу жетишсиз болгондуктан, аны үнөмдүү пайдалануу зарыл. Тиш жууп жатканда кранды жаап, керексиз сууну агызбайлы. Сууну сактоо — келечекти сактоо."],
+["Достук жана жардам","Чыныгы достук ишенимден жана өз ара сый-урматтан башталат. Достор кубанычты бөлүшүп, кыйын учурда бири-бирине жардам беришет. Кээде пикир келишпестик болушу мүмкүн. Андайда сабыр менен сүйлөшүп, бири-бирин угуу маанилүү. Жакшы дос болуу үчүн өзүң да камкор болушуң керек."]
+]
+};
+let chosen=0, remaining=60, interval=null, running=false, ended=false, selectedCount=0;
+const $=id=>document.getElementById(id);
+function words(){return $("passage").querySelectorAll(".word")}
+function loadText(){
+ clearInterval(interval);running=false;ended=false;remaining=60;selectedCount=0;
+ $("timer").textContent="01:00";$("bar").style.width="100%";
+ $("result").style.display="none";$("start").disabled=false;$("start").textContent="▶ Баштоо";
+ const grade=$("grade").value, list=texts[grade];chosen=(chosen+1)%list.length;
+ const [title,body]=list[chosen];$("textTitle").textContent=title;
+ $("passage").innerHTML="";
+ body.split(/\s+/).forEach((w,i)=>{
+  const span=document.createElement("span");span.className="word";span.textContent=w+(i<body.split(/\s+/).length-1?" ":"");
+  span.addEventListener("click",()=>{if(ended){words().forEach(x=>x.classList.remove("selected"));span.classList.add("selected");selectedCount=i+1;$("count").textContent=selectedCount;$("feedback").textContent="Жакшы! Кааласаң, кайра окуп машык.";}});
+  $("passage").appendChild(span);
+ });
+ $("instruction").textContent="Таймер башталганда окуй башта. Убакыт бүткөндө акыркы окуган сөздү бир жолу бас.";
+}
+function finish(){
+ clearInterval(interval);running=false;ended=true;$("start").disabled=true;
+ $("result").style.display="block";
+ $("feedback").textContent="Тексттеги акыркы окуган сөздү басып, жыйынтыкты чыгар.";
+ $("instruction").textContent="Убакыт бүттү. Эми акыркы окуган сөзүңдү бас.";
+}
+function tick(){
+ remaining--; $("timer").textContent=`00:${String(remaining).padStart(2,"0")}`;
+ $("bar").style.width=(remaining/60*100)+"%";
+ if(remaining<=0){$("timer").textContent="00:00";finish();}
+}
+$("start").addEventListener("click",()=>{
+ if(running||ended)return;running=true;$("start").disabled=true;
+ $("instruction").textContent="Окуй бер! Бир мүнөттөн кийин акыркы окуган сөзүңдү бас.";
+ interval=setInterval(tick,1000);
+});
+$("reset").addEventListener("click",()=>{loadText();});
+$("newText").addEventListener("click",loadText);
+$("grade").addEventListener("change",()=>{chosen=-1;loadText();});
+$("again").addEventListener("click",()=>{chosen=-1;loadText();});
+chosen=-1;loadText();
+</script>
+</body>
+</html>
